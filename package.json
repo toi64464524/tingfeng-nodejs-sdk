@@ -1,0 +1,22 @@
+{
+  "name": "@tingfeng/merchant",
+  "version": "1.0.0",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "API.md"
+  ],
+  "homepage": "https://github.com/toi64464524/tingfeng-nodejs-sdk",
+  "description": "听风商户 OpenAPI 客户端与 Webhook 验签",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toi64464524/tingfeng-nodejs-sdk.git"
+  },
+  "scripts": {
+    "test": "python tests/mock.py node test.js"
+  }
+}
