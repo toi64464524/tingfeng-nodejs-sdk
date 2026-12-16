@@ -14,12 +14,6 @@ Node.js 18+，仅使用内置模块。在业务项目目录安装。
 npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/e0565665d76cfbe1eb75098270cd37f2ec33595a.tar.gz
 ```
 
-**从 GitHub 安装 v1.0.0**
-
-```bash
-npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/refs/tags/v1.0.0.tar.gz
-```
-
 安装后用 `require('@tingfeng/merchant')` 导入。运行本仓库的示例时可直接加载 `./index`。
 
 在商户中心创建并启用应用，选择链和监听事件，配置服务器出口 IP 白名单和 HTTPS 回调地址。每个应用属于一条链，同一个 EVM 地址在 ETH 与 BSC 上需要两套应用配置。
