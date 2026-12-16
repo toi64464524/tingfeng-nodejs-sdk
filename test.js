@@ -11,7 +11,9 @@ async function main() {
   if (page.next_after_id) page = await client.addresses(25, page.next_after_id);
 
   const basis = { height };
-  const { monitor } = await client.createAddress({ address, effective_basis: basis, custom_reference: '客户-42' });
+  const { monitor } = await client.createAddress({ address, effective_basis: basis, custom_reference: '客户-42',
+    rule_mode: 'custom', event_codes: ['ethereum.usdt.income'],
+    event_options: { transaction_types: [Client.TRANSACTION_NORMAL] } });
   const key = monitor.id;
   const detail = (await client.address(key)).monitor;
   const paused = (await client.updateAddress(key, {
@@ -23,6 +25,7 @@ async function main() {
   const headers = JSON.parse(process.env.TF_TEST_HEADERS), body = Buffer.from(process.env.TF_TEST_BODY);
   const { verifyWebhook } = require('./index');
   const batch = verifyWebhook(process.env.TF_WEBHOOK_KEY_ID, process.env.TF_WEBHOOK_SECRET, headers, body);
+  assert.deepEqual(batch.notifications.map(n => n.transaction_type), [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]);
   assert.equal(batch.request_id, 'batch1');
   assert.throws(() => verifyWebhook('hook_demo', process.env.TF_WEBHOOK_SECRET, headers, Buffer.concat([body, Buffer.from(' ')])));
 }

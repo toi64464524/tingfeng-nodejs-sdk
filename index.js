@@ -17,6 +17,9 @@ class ApiError extends Error {
 }
 
 class Client {
+  static TRANSACTION_NORMAL = 'normal';
+  static TRANSACTION_INTERNAL = 'internal';
+
   #origin; #key; #secret;
   constructor(baseUrl, keyId, secret) {
     const u = new URL(baseUrl);
