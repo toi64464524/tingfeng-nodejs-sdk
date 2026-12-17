@@ -67,14 +67,8 @@ class Client {
   createAddress(data) {
     return this.#request('POST', 'addresses', typeof data === 'string' ? {address: data} : data);
   }
-  async #versioned(key, data) {
-    if (Object.hasOwn(data, 'rule_version')) return data;
-    const {monitor} = await this.address(key);
-    if (!monitor?.rule_version) throw new Error('缺少地址规则版本');
-    return {...data, rule_version: monitor.rule_version};
-  }
-  async updateAddress(key, data) { return this.#request('PATCH', 'addresses/' + id(key), await this.#versioned(key, data)); }
-  async deleteAddress(key, data = {}) { return this.#request('DELETE', 'addresses/' + id(key), await this.#versioned(key, data)); }
+  async updateAddress(key, data) { return this.#request('PATCH', 'addresses/' + id(key), data); }
+  async deleteAddress(key, data) { return this.#request('DELETE', 'addresses/' + id(key), data); }
 }
 
 // body 是未经 JSON 中间件处理的 Buffer。
