@@ -15,11 +15,11 @@ async function main() {
   await client.deleteAddress('monitor_X');
   const { monitor } = await client.createAddress({ address, custom_reference: '客户-42',
     event_codes: ['ethereum.usdt.income'],
-    event_options: { [Client.MIN_INCOME_USD]: "0.10", transaction_types: [Client.TRANSACTION_NORMAL] } });
+    [Client.MIN_INCOME_USD]: "0.10", transaction_types: [Client.TRANSACTION_NORMAL] });
   const key = monitor.id;
   const detail = (await client.address(key)).monitor;
   const paused = (await client.updateAddress(key, {
-    rule_version: detail.rule_version, rule_mode: 'inherit', expires_at: '2030-01-01T00:00:00.000Z', event_options: { [Client.MIN_INCOME_USD]: '0.25' }, own_state: 'paused'
+    rule_version: detail.rule_version, rule_mode: 'inherit', expires_at: '2030-01-01T00:00:00.000Z', [Client.MIN_INCOME_USD]: '0.25', own_state: 'paused'
   })).monitor;
   await client.deleteAddress(key, { rule_version: paused.rule_version });
   const assert = require('node:assert/strict');
