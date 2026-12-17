@@ -9,7 +9,7 @@
 Node.js 18+，仅使用内置模块。在业务项目目录安装。
 
 ```bash
-npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/de95bcc55d1b7b640eb8cc66f87b95a5787a4ef7.tar.gz
+npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/57fd4dbc83f6d97a1043f4934e57e10d81ad5501.tar.gz
 ```
 
 安装后用 `require('@tingfeng/merchant')` 导入。运行本仓库的示例时可直接加载 `./index`。
@@ -67,6 +67,18 @@ main().catch(err => {
 `createAddress` | `POST /api/v1/addresses` | 传创建对象，201 返回 `monitor`
 `updateAddress` | `PATCH /api/v1/addresses/{id}` | 传编号及修改对象，返回新版本 `monitor`
 `deleteAddress` | `DELETE /api/v1/addresses/{id}` | 默认无正文，版本可选，返回 `monitor` 删除结果
+`batchAddresses` | `POST /api/v1/addresses/batch` | 每批 1–50 项，按原顺序返回 `results`
+
+### 批量操作
+
+每批使用同一种操作。添加用 `create`，查询用 `query`，修改、暂停和恢复用 `update`，删除用 `delete`。以下示例仅查询，请替换成已保存的监控编号。
+
+```javascript
+const result = await client.batchAddresses('query', [{id: 'monitor_A'}, {id: 'monitor_B'}]);
+for (const row of result.results) console.log(row.index, row.status);
+```
+
+HTTP 200 也可能有失败项。按 `index`（从 0 开始）对应输入，检查每项 `status`，只重试需要处理的失败项。[查看全部批量示例](API.md#批量操作) · [查看各事件的完整回调 JSON](API.md#5-六链完整事件码)
 
 ## 4. 添加地址
 
@@ -136,4 +148,4 @@ const batch = verifyWebhook(process.env.TF_WEBHOOK_KEY_ID, process.env.TF_WEBHOO
 python tests/mock.py node test.js
 ```
 
-看到 `PASS` 即通过。覆盖七个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
+看到 `PASS` 即通过。覆盖八个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
