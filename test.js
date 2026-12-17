@@ -5,21 +5,23 @@ const client = new Client(TF_BASE_URL, TF_API_KEY_ID, TF_API_SECRET);
 async function main() {
   if (!process.env.TF_TEST_HEADERS || !TF_BASE_URL.startsWith('http://127.0.0.1:')) throw Error('仅允许本机测试');
   console.log((await client.app()).app.id);
-  const address = '0x1111111111111111111111111111111111111111', height = '12345';
+  const address = '0x1111111111111111111111111111111111111111';
   await client.events();
   let page = await client.addresses(25);
   if (page.next_after_id) page = await client.addresses(25, page.next_after_id);
 
-  const basis = { height };
-  const { monitor } = await client.createAddress({ address, effective_basis: basis, custom_reference: '客户-42',
-    rule_mode: 'custom', event_codes: ['ethereum.usdt.income'],
+  await client.createAddress(address);
+  await client.updateAddress('monitor_X', {expires_at:1893456000,min_income_usd:'1',transaction_types:['normal']});
+  await client.deleteAddress('monitor_X');
+  const { monitor } = await client.createAddress({ address, custom_reference: '客户-42',
+    event_codes: ['ethereum.usdt.income'],
     event_options: { [Client.MIN_INCOME_USD]: "0.10", transaction_types: [Client.TRANSACTION_NORMAL] } });
   const key = monitor.id;
   const detail = (await client.address(key)).monitor;
   const paused = (await client.updateAddress(key, {
-    rule_version: detail.rule_version, rule_mode: 'inherit', expires_at: '2030-01-01T00:00:00.000Z', event_options: { [Client.MIN_INCOME_USD]: '0.25' }, own_state: 'paused', effective_basis: basis
+    rule_version: detail.rule_version, rule_mode: 'inherit', expires_at: '2030-01-01T00:00:00.000Z', event_options: { [Client.MIN_INCOME_USD]: '0.25' }, own_state: 'paused'
   })).monitor;
-  await client.deleteAddress(key, { rule_version: paused.rule_version, effective_basis: basis });
+  await client.deleteAddress(key, { rule_version: paused.rule_version });
   const assert = require('node:assert/strict');
   await assert.rejects(client.address('missing'), { status: 404 });
   const headers = JSON.parse(process.env.TF_TEST_HEADERS), body = Buffer.from(process.env.TF_TEST_BODY);
