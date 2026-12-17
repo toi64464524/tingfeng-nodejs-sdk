@@ -10,6 +10,8 @@ async function main() {
   let page = await client.addresses(25);
   if (page.next_after_id) page = await client.addresses(25, page.next_after_id);
 
+  const batchResult = await client.batchAddresses('query', [{id:'monitor_A'}, {id:'monitor_B'}]);
+  if (batchResult.results[1].status !== 404) throw new Error('分项错误丢失');
   await client.createAddress(address);
   await client.updateAddress('monitor_X', {expires_at:1893456000,min_income_usd:'1',transaction_types:['normal']});
   await client.deleteAddress('monitor_X');

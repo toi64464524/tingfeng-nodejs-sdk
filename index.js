@@ -64,6 +64,7 @@ class Client {
     return this.#request('GET', 'addresses?limit=' + limit + (afterId ? '&after_id=' + id(afterId) : ''));
   }
   address(key) { return this.#request('GET', 'addresses/' + id(key)); }
+  batchAddresses(action, items) { return this.#request('POST', 'addresses/batch', {action, items}); }
   createAddress(data) {
     return this.#request('POST', 'addresses', typeof data === 'string' ? {address: data} : data);
   }
