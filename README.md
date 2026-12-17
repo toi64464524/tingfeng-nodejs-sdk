@@ -11,7 +11,7 @@ Node.js 18+，仅使用内置模块。在业务项目目录安装。
 以下命令固定到支持仅传地址创建、省略规则版本和无正文删除的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
 
 ```bash
-npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/25a747042dbab6aab738fef1fd34a44e466aea04.tar.gz
+npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/de95bcc55d1b7b640eb8cc66f87b95a5787a4ef7.tar.gz
 ```
 
 安装后用 `require('@tingfeng/merchant')` 导入。运行本仓库的示例时可直接加载 `./index`。
@@ -78,7 +78,7 @@ main().catch(err => {
 const {monitor} = await client.createAddress(address);
 ```
 
-默认从当前链头开始，永不过期。`event_codes` 和 `event_options` 都可省略，默认跟随应用事件，金额不限，监听应用允许的所有交易类型。保存返回的监控编号。若要限制事件、交易类型或金额，可改传创建对象，见 [完整示例](API.md#只接收指定的收款)。
+默认从当前链头开始，永不过期。`event_codes`、`transaction_types` 和 `min_income_usd` 都是可选的顶层字段，默认跟随应用事件，金额不限，监听应用允许的所有交易类型。保存返回的监控编号。若要限制事件、交易类型或金额，可改传创建对象，见 [完整示例](API.md#只接收指定的收款)。
 
 `expires_at` 传未来的 Unix 秒级整数，如 `1893456000`。创建时不传、传 `null` 或空字符串均为永久。修改时省略保留原值，传空取消到期时间。
 
