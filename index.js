@@ -64,6 +64,10 @@ class Client {
     return this.#request('GET', 'addresses?limit=' + limit + (afterId ? '&after_id=' + id(afterId) : ''));
   }
   address(key) { return this.#request('GET', 'addresses/' + id(key)); }
+  batchCreateAddresses(items) { return this.batchAddresses('create', items); }
+  batchUpdateAddresses(items) { return this.batchAddresses('update', items); }
+  batchDeleteAddresses(items) { return this.batchAddresses('delete', items); }
+  batchQueryAddresses(items) { return this.batchAddresses('query', items); }
   batchAddresses(action, items) { return this.#request('POST', 'addresses/batch', {action, items}); }
   createAddress(data) {
     return this.#request('POST', 'addresses', typeof data === 'string' ? {address: data} : data);

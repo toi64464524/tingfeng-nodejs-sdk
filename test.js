@@ -10,6 +10,26 @@ async function main() {
   let page = await client.addresses(25);
   if (page.next_after_id) page = await client.addresses(25, page.next_after_id);
 
+  const createResult = await client.batchCreateAddresses([
+      {"address": "0x1111111111111111111111111111111111111111"},
+      {"address": "0x2222222222222222222222222222222222222222", "min_income_usd": "5"}
+  ]);
+  if (createResult.results[1].status !== 201) throw Error('batchCreateAddresses 返回异常');
+  const updateResult = await client.batchUpdateAddresses([
+      {"id": "monitor_A", "own_state": "paused"},
+      {"id": "monitor_B", "own_state": "active", "min_income_usd": "1"}
+  ]);
+  if (updateResult.results[1].status !== 200) throw Error('batchUpdateAddresses 返回异常');
+  const deleteResult = await client.batchDeleteAddresses([
+      {"id": "monitor_A"},
+      {"id": "monitor_B"}
+  ]);
+  if (deleteResult.results[1].status !== 404) throw Error('batchDeleteAddresses 返回异常');
+  const queryResult = await client.batchQueryAddresses([
+      {"id": "monitor_A"},
+      {"id": "monitor_B"}
+  ]);
+  if (queryResult.results[1].status !== 200) throw Error('batchQueryAddresses 返回异常');
   const batchResult = await client.batchAddresses('query', [{id:'monitor_A'}, {id:'monitor_B'}]);
   if (batchResult.results[1].status !== 404) throw new Error('分项错误丢失');
   await client.createAddress(address);
