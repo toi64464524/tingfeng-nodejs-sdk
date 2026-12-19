@@ -18,6 +18,7 @@ class ApiError extends Error {
 
 class Client {
   static MIN_INCOME_USD = "min_income_usd";
+  static MIN_EXPENSE_USD = "min_expense_usd";
   static AMOUNT_USD = "amount_usd";
   static TRANSACTION_NORMAL = 'normal';
   static TRANSACTION_INTERNAL = 'internal';

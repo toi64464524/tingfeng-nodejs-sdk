@@ -12,12 +12,12 @@ async function main() {
 
   const createResult = await client.batchCreateAddresses([
       {"address": "0x1111111111111111111111111111111111111111"},
-      {"address": "0x2222222222222222222222222222222222222222", "min_income_usd": "5"}
+      {"address": "0x2222222222222222222222222222222222222222", "min_income_usd": "5", "min_expense_usd": "2.50"}
   ]);
   if (createResult.results[1].status !== 201) throw Error('batchCreateAddresses 返回异常');
   const updateResult = await client.batchUpdateAddresses([
       {"id": "monitor_A", "own_state": "paused"},
-      {"id": "monitor_B", "own_state": "active", "min_income_usd": "1"}
+      {"id": "monitor_B", "own_state": "active", "min_income_usd": "1", "min_expense_usd": "2.50"}
   ]);
   if (updateResult.results[1].status !== 200) throw Error('batchUpdateAddresses 返回异常');
   const deleteResult = await client.batchDeleteAddresses([
@@ -33,15 +33,15 @@ async function main() {
   const batchResult = await client.batchAddresses('query', [{id:'monitor_A'}, {id:'monitor_B'}]);
   if (batchResult.results[1].status !== 404) throw new Error('分项错误丢失');
   await client.createAddress(address);
-  await client.updateAddress('monitor_X', {expires_at:1893456000,min_income_usd:'1',transaction_types:['normal']});
+  await client.updateAddress('monitor_X', {expires_at:1893456000,min_income_usd:'1', min_expense_usd:'2.50',transaction_types:['normal']});
   await client.deleteAddress('monitor_X');
   const { monitor } = await client.createAddress({ address, custom_reference: '客户-42',
     event_codes: ['ethereum.usdt.income'],
-    [Client.MIN_INCOME_USD]: "0.10", transaction_types: [Client.TRANSACTION_NORMAL] });
+    [Client.MIN_INCOME_USD]: "0.10", [Client.MIN_EXPENSE_USD]: "2.50", transaction_types: [Client.TRANSACTION_NORMAL] });
   const key = monitor.id;
   const detail = (await client.address(key)).monitor;
   const paused = (await client.updateAddress(key, {
-    rule_version: detail.rule_version, rule_mode: 'inherit', expires_at: '2030-01-01T00:00:00.000Z', [Client.MIN_INCOME_USD]: '0.25', own_state: 'paused'
+    rule_version: detail.rule_version, rule_mode: 'inherit', expires_at: '2030-01-01T00:00:00.000Z', [Client.MIN_INCOME_USD]: '0.25', [Client.MIN_EXPENSE_USD]: '2.50', own_state: 'paused'
   })).monitor;
   await client.deleteAddress(key, { rule_version: paused.rule_version });
   const assert = require('node:assert/strict');
