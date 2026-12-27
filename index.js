@@ -20,6 +20,10 @@ class Client {
   static MIN_INCOME_USD = "min_income_usd";
   static MIN_EXPENSE_USD = "min_expense_usd";
   static AMOUNT_USD = "amount_usd";
+  static TRON_ACCOUNT_ACTIVATE = "tron.account.activate";
+  static MATCH_ROLE_SENDER = "sender";
+  static MATCH_ROLE_SUBJECT = "subject";
+  static ACTIVATION_FEE_SUN = "activation_fee_sun";
   static TRANSACTION_NORMAL = 'normal';
   static TRANSACTION_INTERNAL = 'internal';
 

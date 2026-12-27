@@ -49,9 +49,15 @@ async function main() {
   const headers = JSON.parse(process.env.TF_TEST_HEADERS), body = Buffer.from(process.env.TF_TEST_BODY);
   const { verifyWebhook } = require('./index');
   const batch = verifyWebhook(process.env.TF_WEBHOOK_KEY_ID, process.env.TF_WEBHOOK_SECRET, headers, body);
-  assert.deepEqual(batch.notifications.map(n => n.event[Client.AMOUNT_USD]), ['0.123456789123456789', null]);
-  assert.deepEqual(batch.notifications.map(n => n.transaction_type), [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]);
+  assert.deepEqual(batch.notifications.slice(0, 2).map(n => n.event[Client.AMOUNT_USD]), ['0.123456789123456789', null]);
+  assert.deepEqual(batch.notifications.slice(0, 2).map(n => n.transaction_type), [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]);
   assert.equal(batch.request_id, 'batch1');
+  const [sender, subject] = batch.notifications.slice(2);
+  assert.equal(sender.event_code, Client.TRON_ACCOUNT_ACTIVATE);
+  assert.equal(sender.match_role, Client.MATCH_ROLE_SENDER);
+  assert.equal(subject.match_role, Client.MATCH_ROLE_SUBJECT);
+  assert.equal(sender.event.event_data[Client.ACTIVATION_FEE_SUN], '1000000');
+  assert.equal(subject.event.event_data[Client.ACTIVATION_FEE_SUN], undefined);
   assert.throws(() => verifyWebhook('hook_demo', process.env.TF_WEBHOOK_SECRET, headers, Buffer.concat([body, Buffer.from(' ')])));
 }
 main().catch(err => {
