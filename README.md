@@ -9,7 +9,7 @@
 Node.js 18+，仅使用内置模块。在业务项目目录安装。
 
 ```bash
-npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/9857f7538f188a6c5edfaf089654c8b64c6837d7.tar.gz
+npm install https://github.com/toi64464524/tingfeng-nodejs-sdk/archive/9569bcff03fe8928c0ab664029e6e18ce2cea5b6.tar.gz
 ```
 
 安装后用 `require('@tingfeng/merchant')` 导入。运行本仓库的示例时可直接加载 `./index`。
@@ -237,6 +237,26 @@ const batch = verifyWebhook(process.env.TF_WEBHOOK_KEY_ID, process.env.TF_WEBHOO
 1. 核对 `batch.app_id` 与本地应用一致。批次的 `request_id` 用于跟踪一次投递。
 2. 遍历 `notifications`，按应用和 `notification_id` 建唯一约束。写入通知与业务变更应使用同一事务，重复事件跳过。同笔交易可能同时有转入和转出，不能只用交易哈希去重。
 3. 批次全部可靠落库或写入持久队列后返回 HTTP 204。暂时无法保存时返回 5xx。SDK 不保存 nonce 或业务去重记录。
+
+### 代币授权与撤销
+
+ETH、BSC 的 USDT/USDC 及 TRON 的 USDT 沿用原有事件码。验签后逐条读取 `match_role` 和 `event.event_data.action`。持有人收到 `approval`，被授权方收到 `approval_received`。两者都可能表示撤销。
+
+例如 `approve(0)` 匹配成功时返回 `revoke`。代扣 `transferFrom` 附带的额度更新即使归零也不会单独触发授权通知。旧回调缺少动作时保留为未知。
+
+[判定规则及完整回调](API.md#approval-rules) · [ETH](webhooks/ethereum.md#ethereum-usdt-approval) · [BSC](webhooks/bsc.md#bsc-usdt-approval) · [TRON](webhooks/tron.md#tron-usdt-approval)
+
+```js
+for (const item of batch.notifications) {
+  if (!/^(ethereum|bsc|tron)\.usd[tc]\.approval(_received)?$/.test(item.event_code)) continue;
+  const action = item.event.event_data?.[Client.APPROVAL_ACTION];
+  const owner = item.match_role === Client.MATCH_ROLE_OWNER;
+  let label = '未知授权动作';
+  if (action === Client.APPROVAL_APPROVE) label = owner ? '发起授权' : '接受授权';
+  if (action === Client.APPROVAL_REVOKE) label = owner ? '撤销授权' : '授权被撤销';
+  console.log(label);
+}
+```
 
 ### TRON 提取本金和领取奖励
 
