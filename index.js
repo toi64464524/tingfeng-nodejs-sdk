@@ -28,6 +28,11 @@ class Client {
   static WITHDRAW_TYPE = "withdraw_type";
   static WITHDRAW_PRINCIPAL = "principal";
   static WITHDRAW_REWARD = "reward";
+  static APPROVAL_ACTION = "action";
+  static APPROVAL_APPROVE = "approve";
+  static APPROVAL_REVOKE = "revoke";
+  static MATCH_ROLE_OWNER = "owner";
+  static MATCH_ROLE_SPENDER = "spender";
   static TRANSACTION_NORMAL = 'normal';
   static TRANSACTION_INTERNAL = 'internal';
 

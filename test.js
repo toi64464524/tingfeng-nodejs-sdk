@@ -53,6 +53,10 @@ async function main() {
   assert.deepEqual(batch.notifications.slice(0, 2).map(n => n.transaction_type), [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]);
   assert.equal(batch.request_id, 'batch1');
   const [sender, subject, principal, reward] = batch.notifications.slice(2);
+  batch.notifications.slice(6).forEach((item, i) => {
+    assert.equal(item.match_role, i < 2 ? Client.MATCH_ROLE_OWNER : Client.MATCH_ROLE_SPENDER);
+    assert.equal(item.event.event_data[Client.APPROVAL_ACTION], i % 2 ? Client.APPROVAL_REVOKE : Client.APPROVAL_APPROVE);
+  });
   assert.equal(reward.event_code, Client.TRON_STAKING_WITHDRAW);
   assert.equal(principal.event.event_data[Client.WITHDRAW_TYPE], Client.WITHDRAW_PRINCIPAL);
   assert.equal(reward.event.event_data[Client.WITHDRAW_TYPE], Client.WITHDRAW_REWARD);
