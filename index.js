@@ -24,6 +24,10 @@ class Client {
   static MATCH_ROLE_SENDER = "sender";
   static MATCH_ROLE_SUBJECT = "subject";
   static ACTIVATION_FEE_SUN = "activation_fee_sun";
+  static TRON_STAKING_WITHDRAW = "tron.staking.withdraw";
+  static WITHDRAW_TYPE = "withdraw_type";
+  static WITHDRAW_PRINCIPAL = "principal";
+  static WITHDRAW_REWARD = "reward";
   static TRANSACTION_NORMAL = 'normal';
   static TRANSACTION_INTERNAL = 'internal';
 

@@ -52,7 +52,11 @@ async function main() {
   assert.deepEqual(batch.notifications.slice(0, 2).map(n => n.event[Client.AMOUNT_USD]), ['0.123456789123456789', null]);
   assert.deepEqual(batch.notifications.slice(0, 2).map(n => n.transaction_type), [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]);
   assert.equal(batch.request_id, 'batch1');
-  const [sender, subject] = batch.notifications.slice(2);
+  const [sender, subject, principal, reward] = batch.notifications.slice(2);
+  assert.equal(reward.event_code, Client.TRON_STAKING_WITHDRAW);
+  assert.equal(principal.event.event_data[Client.WITHDRAW_TYPE], Client.WITHDRAW_PRINCIPAL);
+  assert.equal(reward.event.event_data[Client.WITHDRAW_TYPE], Client.WITHDRAW_REWARD);
+  assert.equal(reward.event.amount_units, '26954855371');
   assert.equal(sender.event_code, Client.TRON_ACCOUNT_ACTIVATE);
   assert.equal(sender.match_role, Client.MATCH_ROLE_SENDER);
   assert.equal(subject.match_role, Client.MATCH_ROLE_SUBJECT);
